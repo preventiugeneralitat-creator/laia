@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta para Laia</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1f1f1f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #carta-img {
+      max-width: 100vw;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      display: block;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    #btn-descargar {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: #7c6f9c;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, background-color 0.2s;
+      z-index: 1000;
+    }
+
+    #btn-descargar:hover {
+      background-color: #635682;
+      transform: translateY(-2px);
+    }
+
+    #btn-descargar:disabled {
+      background-color: #888;
+      cursor: wait;
+    }
+  </style>
+</head>
+<body>
+
+  <img id="carta-img" src="./laia.jpg" alt="Carta para Laia">
+
+  <button id="btn-descargar" onclick="descargarPDF()">
+    Descargar en PDF
+  </button>
+
+  <script>
+    async function descargarPDF() {
+      const btn = document.getElementById('btn-descargar');
+      const img = document.getElementById('carta-img');
+
+      btn.disabled = true;
+      btn.textContent = 'Generando PDF...';
+
+      try {
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4',
+          compress: false
+        });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight);
+
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+
+        const pdfWidth = 210;
+        const pdfHeight = 297;
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        const pdfRatio = pdfWidth / pdfHeight;
+
+        let renderWidth = pdfWidth;
+        let renderHeight = pdfHeight;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (imgRatio > pdfRatio) {
+          renderHeight = pdfWidth / imgRatio;
+          offsetY = (pdfHeight - renderHeight) / 2;
+        } else {
+          renderWidth = pdfHeight * imgRatio;
+          offsetX = (pdfWidth - renderWidth) / 2;
+        }
+
+        pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'NONE');
+        pdf.save('Carta_Laia.pdf');
+
+      } catch (error) {
+        console.error('Error al generar el PDF:', error);
+        alert('Error al generar el PDF. Revisa que la imagen se haya cargado correctamente.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Descargar en PDF';
+      }
+    }
+  </script>
+
+</body>
+</html>
